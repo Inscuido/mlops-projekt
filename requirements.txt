@@ -1,2 +1,4 @@
 ruff
 pytest
+fastapi
+uvicorn
