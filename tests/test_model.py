@@ -36,3 +36,28 @@ def test_prog_trafnosci():
     accuracy = evaluate_model(model, X_test, y_test)
     # Model gorszy od progu oznacza regresje jakosci w projekcie
     assert accuracy > 0.90
+
+def test_podzialu_danych():
+    """Test 4: Poprawnosc funkcji split_data (proporcje i licznosc)."""
+    X, y = load_data()
+    X_train, X_test, y_train, y_test = split_data(X, y)
+    
+    assert X_train.shape[0] + X_test.shape[0] == X.shape[0]
+    assert y_train.shape[0] + y_test.shape[0] == y.shape[0]
+    
+    proporcja_testowa = X_test.shape[0] / X.shape[0]
+    assert 0.15 <= proporcja_testowa <= 0.25
+
+
+def test_odtwarzalnosc_predykcji():
+    """Test 5: Odtwarzalnosc predykcji (wymagane np. do testow regresji)."""
+    X, y = load_data()
+    X_train, X_test, y_train, y_test = split_data(X, y)
+    
+    model_1 = train_model(X_train, y_train)
+    model_2 = train_model(X_train, y_train)
+    
+    predykcje_1 = model_1.predict(X_test)
+    predykcje_2 = model_2.predict(X_test)
+    
+    assert np.array_equal(predykcje_1, predykcje_2)

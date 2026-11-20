@@ -1,4 +1,5 @@
 ruff
 pytest
+pre-commit
 fastapi
 uvicorn

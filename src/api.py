@@ -4,6 +4,7 @@ import mlflow.sklearn
 import numpy as np
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from mlflow.tracking import MlflowClient
 
 MLFLOW_URI = "http://127.0.0.1:5000"
 NAZWA_MODELU = "klasyfikator-nowotworow"
@@ -24,6 +25,20 @@ class OdpowiedzPredykcji(BaseModel):
         le=1.0,
         description="Prawdopodobienstwo przewidzianej klasy",
     )
+
+class InformacjeOModelu(BaseModel):
+    nazwa: str
+    wersja: str
+    metryki: dict[str, float]
+
+
+class ZadaniePredykcjiBatch(BaseModel):
+    obserwacje: list[ZadaniePredykcji] = Field(description="Lista obserwacji do predykcji")
+
+class OdpowiedzPredykcjiBatch(BaseModel):
+    predykcje: list[OdpowiedzPredykcji] = Field(description="Lista wynikow predykcji")
+
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -58,3 +73,31 @@ def predict(zadanie: ZadaniePredykcji):
         klasa=klasa,
         prawdopodobienstwo=float(prawdopodobienstwa[klasa]),
     )
+
+@app.get("/model-info", response_model=InformacjeOModelu)
+def model_info():
+    client = MlflowClient()
+    wersja_modelu = client.get_model_version_by_alias(NAZWA_MODELU, ALIAS_MODELU)
+    run = client.get_run(wersja_modelu.run_id)
+    
+    return InformacjeOModelu(
+        nazwa=NAZWA_MODELU,
+        wersja=wersja_modelu.version,
+        metryki=run.data.metrics
+    )
+
+
+@app.post("/predict-batch", response_model=OdpowiedzPredykcjiBatch)
+def predict_batch(zadanie: ZadaniePredykcjiBatch):
+    X = np.array([obs.cechy for obs in zadanie.obserwacje])
+    
+    klasy = app.state.model.predict(X)
+    prawdopodobienstwa = app.state.model.predict_proba(X)
+    
+    wyniki = []
+    for i in range(len(klasy)):
+        klasa = int(klasy[i])
+        prawdopodobienstwo = float(prawdopodobienstwa[i][klasa])
+        wyniki.append(OdpowiedzPredykcji(klasa=klasa, prawdopodobienstwo=prawdopodobienstwo))
+        
+    return OdpowiedzPredykcjiBatch(predykcje=wyniki)
