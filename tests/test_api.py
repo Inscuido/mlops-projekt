@@ -3,8 +3,10 @@ from fastapi.testclient import TestClient
 from src.api import app
 
 # KOMENTARZ DO ZADANIA:
-# W testach uzyskujemy model poprzez bezpośrednie podstawienie do app.state obiektu zastępczego.
-# Nie korzystamy z konstrukcji "with TestClient(app)", któraby wywołała mechanizm lifespan.
+# W testach uzyskujemy model poprzez bezpośrednie podstawienie
+# do app.state obiektu zastępczego.
+# Nie korzystamy z konstrukcji "with TestClient(app)",
+# któraby wywołała mechanizm lifespan.
 # Drugie rozwiązanie zachowuje pełną niezależność testów od usług zewnętrznych.
 
 class ZastepczyModel:
