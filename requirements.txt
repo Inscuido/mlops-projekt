@@ -1,5 +1,7 @@
 ruff
 pytest
+mlflow
 pre-commit
 fastapi
 uvicorn
+pyyaml

@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+mlflow==3.14.0
+scikit-learn==1.9.1
+skops==0.13.0
+numpy
+pyyaml
