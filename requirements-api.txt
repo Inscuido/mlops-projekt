@@ -5,3 +5,4 @@ scikit-learn==1.9.1
 skops==0.13.0
 numpy
 pyyaml
+psycopg2-binary==2.9.10
