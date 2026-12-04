@@ -4,7 +4,6 @@ from pathlib import Path
 
 import mlflow.sklearn
 import numpy as np
-import skops.io as sio
 import yaml
 from fastapi import FastAPI, HTTPException
 from mlflow.tracking import MlflowClient
@@ -72,8 +71,10 @@ async def lifespan(app: FastAPI):
     if app.state.db_dsn:
         db.inicjalizuj_baze(app.state.db_dsn)
     else:
-        print("Ostrzezenie: brak DATABASE_URL, historia predykcji nie bedzie zapisywana")
-
+        print(
+            "Ostrzezenie: brak DATABASE_URL, "
+            "historia predykcji nie bedzie zapisywana"
+        )
     yield
     app.state.model = None
 
