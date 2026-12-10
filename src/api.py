@@ -4,7 +4,6 @@ from pathlib import Path
 
 import mlflow.sklearn
 import numpy as np
-import skops.io as sio
 import yaml
 from fastapi import FastAPI, HTTPException
 from mlflow.tracking import MlflowClient
@@ -72,7 +71,8 @@ async def lifespan(app: FastAPI):
     if app.state.db_dsn:
         db.inicjalizuj_baze(app.state.db_dsn)
     else:
-        print("Ostrzezenie: brak DATABASE_URL, historia predykcji nie bedzie zapisywana")
+        print("Ostrzezenie: brak DATABASE_URL, " \
+        "historia predykcji nie bedzie zapisywana")
 
     yield
     app.state.model = None
@@ -99,8 +99,9 @@ def predict(zadanie: ZadaniePredykcji):
     prawdopodobienstwa = app.state.model.predict_proba(obserwacja)[0]
 
     # Zapis predykcji do bazy, o ile baza jest skonfigurowana
-    if app.state.db_dsn:
-        db.zapisz_predykcje(app.state.db_dsn, zadanie.cechy, int(klasa))
+    db_dsn = getattr(app.state, "db_dsn", None)
+    if db_dsn:
+        db.zapisz_predykcje(db_dsn, zadanie.cechy, int(klasa))
 
     return OdpowiedzPredykcji(
         klasa=klasa,
@@ -145,9 +146,10 @@ def predict_batch(zadanie: ZadaniePredykcjiBatch):
 @app.get("/history")
 def historia(limit: int = 10):
     """Zwraca ostatnie predykcje zapisane w bazie danych."""
-    if not app.state.db_dsn:
+    db_dsn = getattr(app.state, "db_dsn", None)
+    if not db_dsn:
         raise HTTPException(
             status_code=503,
             detail="Baza danych nie jest skonfigurowana",
         )
-    return {"rekordy": db.pobierz_historie(app.state.db_dsn, limit)}
+    return {"rekordy": db.pobierz_historie(db_dsn, limit)}

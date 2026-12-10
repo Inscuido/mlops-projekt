@@ -52,7 +52,8 @@ def pobierz_historie(dsn: str, limit: int = 10) -> list[dict]:
             cursor_factory=psycopg2.extras.RealDictCursor
         ) as kursor:
             kursor.execute(
-                "SELECT id, utworzono, cechy, wynik FROM predykcje ORDER BY id DESC LIMIT %s",
+                "SELECT id, utworzono, cechy, " \
+                "wynik FROM predykcje ORDER BY id DESC LIMIT %s",
                 (limit,),
             )
             rekordy = kursor.fetchall()
