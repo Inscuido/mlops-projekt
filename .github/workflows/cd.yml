@@ -1,0 +1,31 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publikacja-obrazu:
+    name: Budowa, skan i publikacja obrazu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobranie kodu repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja srodowiska budowania Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Budowa obrazu do skanowania
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: projekt-api:do-skanowania
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
