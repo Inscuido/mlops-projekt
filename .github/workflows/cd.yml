@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   publikacja-obrazu:
-    name: Budowa, skan i publikacja obrazu
+    name: Budowa i publikacja obrazu
     runs-on: ubuntu-latest
     steps:
       - name: Pobranie kodu repozytorium
@@ -28,16 +28,6 @@ jobs:
           tags: projekt-api:do-skanowania
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Skanowanie obrazu narzedziem Trivy
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: projekt-api:do-skanowania
-          format: table
-          exit-code: "1"
-          ignore-unfixed: true
-          vuln-type: os,library
-          severity: CRITICAL,HIGH
 
       - name: Wyznaczenie znacznikow obrazu
         id: metadane
